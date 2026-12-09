@@ -1,0 +1,448 @@
+/* Mobile UI adaptation, safe-area polish, and rendering optimizations
+ * Added on top of upstream Tailwind v4 static build without altering game logic.
+ */
+
+:root {
+  --mg-target-size: 36px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --mg-target-size: 44px;
+  }
+}
+
+/* Remove the 6px ghost scrollbar gutter on touch/mobile viewports so content is truly centered. */
+html {
+  scrollbar-gutter: auto;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Ensure safe-area horizontal & vertical framing for edge-to-edge mobile displays. */
+.mg-site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Balance short headings and keep body wrapping readable without applying globally to *. */
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:is(p, li) {
+  text-wrap: pretty;
+}
+
+/* Fill in the missing standard backdrop-filter next to upstream -webkit-backdrop-filter. */
+.surface-glass-float {
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Low-specificity darkroom glass fallback when WebGL2 DOM-snapshot refraction is disabled. */
+:where([data-glass-host]:not([data-glass-ready])) {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 6px 18px rgba(2, 6, 23, 0.32);
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+
+:where(button[data-glass-host]:not([data-glass-ready]):not(:disabled)):active {
+  transform: scale(0.975);
+}
+
+/* Ensure segmented highlight pills remain sharp and clearly layered in CSS glass mode. */
+:where([data-glass-host]:not([data-glass-ready]) > [data-glass-highlight]),
+:where([data-glass-host]:not([data-glass-ready]) [data-glass-highlight]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 10px rgba(2, 6, 23, 0.36);
+}
+
+/* Popover / dropdown menu surface in native CSS fallback mode. */
+:is(.dark, [data-theme="dark"]) [data-glass-popup][data-glass-off] {
+  background: linear-gradient(168deg, rgba(24, 19, 34, 0.94), rgba(12, 10, 19, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Contain modal layout recalculations and keep bottom edge clear of home indicators. */
+[role="dialog"].glass-card-surface,
+[data-glass-dialog].glass-card-surface {
+  contain: layout style;
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Defer off-screen rendering for trailing cards in long Codex / Clue / Achievement grids (keep first 4 eager). */
+.mg-lazy-card:nth-child(n + 5) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 7.5rem;
+}
+
+/* Lighter compositor footprint on mobile / touch devices while preserving darkroom glass look. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  .mg-site-header {
+    background-color: rgba(7, 6, 10, 0.88) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+  }
+
+  .glass-card-surface {
+    background-color: rgba(14, 13, 23, 0.82) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+    backdrop-filter: blur(10px) saturate(135%) !important;
+    box-shadow:
+      0 12px 28px rgba(2, 6, 23, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.17) !important;
+  }
+
+  /* Avoid expensive nested backdrop-filter passes on small badges inside blurred cards. */
+  .glass-card-surface .backdrop-blur-md:not(button):not([role="button"]):not(.surface-glass-float) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(9, 10, 18, 0.78);
+  }
+
+  .surface-glass-float {
+    background-color: rgba(13, 15, 26, 0.7);
+    -webkit-backdrop-filter: blur(8px) saturate(135%);
+    backdrop-filter: blur(8px) saturate(135%);
+  }
+
+  /* Reduce idle VRAM reservations and composite pressure on mobile ambient orbs. */
+  .aurora-orb-a,
+  .aurora-orb-b,
+  .aurora-orb-c,
+  .aurora-orb-d {
+    will-change: auto;
+    animation-duration: 28s;
+  }
+
+  /* Hide decorative scrollbar strip on narrow touch displays when not needed. */
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+/* ---------- Home screen mobile adaptation ---------- */
+.mg-home-carousel-wrap {
+  overflow: clip;
+  contain: layout style;
+}
+
+.mg-home-carousel-card {
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+}
+
+.mg-home-carousel-wrap .mg-home-carousel-card {
+  width: 92px;
+  height: auto;
+}
+
+.mg-home-hero-copy {
+  position: relative;
+  z-index: 10;
+  margin-top: 0.25rem;
+}
+
+.mg-credit-link {
+  min-block-size: var(--mg-target-size);
+  padding-inline: 0.75rem !important;
+}
+
+@media (max-width: 639px) {
+  .mg-home-shell {
+    gap: 0.75rem !important;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .mg-home-carousel-card {
+    transform-style: flat !important;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.58) !important;
+  }
+
+  .mg-home-hero-title {
+    font-size: clamp(1.45rem, 1.05rem + 1.8vw, 1.75rem) !important;
+    line-height: 1.18 !important;
+  }
+
+  .mg-home-hero-sub {
+    display: block !important;
+    font-size: 0.75rem !important;
+    line-height: 1.45 !important;
+    color: rgba(245, 239, 234, 0.68) !important;
+    margin-inline: auto;
+  }
+
+  /* Symmetric 2x2 grid for starting kit items so "72h PEP" never sits orphaned alone. */
+  .mg-starting-kit {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem !important;
+    padding: 0.5rem 0.65rem !important;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .mg-starting-kit > :first-child {
+    grid-column: 1 / -1;
+    font-size: 0.6875rem;
+  }
+
+  /* Even 3-column utility pills on row 1, centered secondary action(s) on row 2. */
+  .mg-home-utility-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    padding-inline: 0 !important;
+  }
+
+  .mg-home-utility-primary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem !important;
+    width: 100%;
+  }
+
+  .mg-home-utility-primary > button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.45rem !important;
+    gap: 0.3rem !important;
+    font-size: 0.75rem !important;
+    min-block-size: var(--mg-target-size);
+  }
+
+  .mg-home-utility-secondary {
+    justify-content: center !important;
+    width: 100%;
+    gap: 0.5rem !important;
+  }
+
+  .mg-home-utility-secondary > button {
+    min-block-size: var(--mg-target-size);
+  }
+}
+
+/* ---------- Gameplay stage mobile adaptation ---------- */
+.mg-bottom-nav-wrap {
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(7, 6, 10, 0.98) 0%,
+    rgba(7, 6, 10, 0.88) 58%,
+    rgba(7, 6, 10, 0.35) 82%,
+    rgba(7, 6, 10, 0) 100%
+  );
+  padding-top: 1.5rem;
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+}
+
+.mg-bottom-nav-pill {
+  pointer-events: auto;
+  background-color: rgba(15, 13, 24, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.mg-bottom-nav-pill [role="radio"] {
+  min-block-size: 40px;
+}
+
+@media (max-width: 767px) {
+  .mg-stage-shell {
+    gap: 0.55rem !important;
+    padding-top: 0.375rem !important;
+    padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .mg-stage-hud {
+    padding: 0.45rem 0.625rem !important;
+    border-radius: 18px !important;
+  }
+
+  .mg-stage-hud > div {
+    gap: 0.45rem !important;
+  }
+
+  .mg-liquid-meter {
+    min-height: 40px !important;
+    padding: 0.28rem 0.55rem !important;
+  }
+
+  /* Keep portrait generous yet compact enough that initial clues sit comfortably above the bottom tab bar. */
+  .mg-portrait-frame {
+    aspect-ratio: auto !important;
+    height: clamp(256px, 38dvh, 336px);
+  }
+
+  .mg-portrait-frame > img {
+    object-position: 50% 18%;
+  }
+
+  .mg-portrait-actions {
+    right: 0.55rem !important;
+    bottom: 0.65rem !important;
+    gap: 0.4rem !important;
+  }
+
+  .mg-portrait-caption-has-actions {
+    padding-right: 5.15rem !important;
+    padding-top: 2.75rem !important;
+    padding-bottom: 0.65rem !important;
+    background-image: linear-gradient(
+      to top,
+      rgba(7, 6, 10, 0.97) 0%,
+      rgba(7, 6, 10, 0.84) 56%,
+      rgba(7, 6, 10, 0.3) 82%,
+      transparent 100%
+    ) !important;
+  }
+
+  .mg-portrait-caption-has-actions h2 {
+    font-size: 1.05rem !important;
+    line-height: 1.28 !important;
+  }
+
+  .mg-stage-panel {
+    padding: 0.75rem !important;
+  }
+
+  .mg-stage-stack {
+    gap: 0.6rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 767px) {
+  .mg-portrait-frame {
+    height: clamp(220px, 34dvh, 268px);
+  }
+}
+
+/* ---------- Modal, confirm dialog, codex, and clinic touch targets ---------- */
+.mg-disclaimer-top {
+  flex-wrap: wrap;
+  row-gap: 0.45rem;
+}
+
+.mg-disclaimer-badge {
+  font-size: 0.6875rem !important;
+  line-height: 1.3 !important;
+  padding: 0.3rem 0.65rem !important;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+@media (max-width: 359px) {
+  .mg-disclaimer-badge {
+    white-space: normal;
+  }
+}
+
+.mg-confirm-trigger {
+  flex-wrap: nowrap;
+}
+
+.mg-confirm-title,
+.mg-confirm-sub {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  line-height: 1.35 !important;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 479px) {
+  .mg-confirm-trigger {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+    padding: 0.8rem 0.9rem !important;
+  }
+
+  .mg-confirm-badge {
+    align-self: flex-end;
+  }
+}
+
+.mg-codex-tab-item {
+  min-block-size: var(--mg-target-size) !important;
+  padding-inline: 0.625rem !important;
+}
+
+.mg-codex-subtab-item {
+  min-block-size: var(--mg-target-size) !important;
+  padding-inline: 0.5rem !important;
+  flex: 1 1 auto;
+}
+
+.mg-codex-filter-chip {
+  min-block-size: var(--mg-target-size) !important;
+  padding-block: 0.35rem !important;
+  padding-inline: 0.7rem !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-clinic-rules-toggle {
+  min-block-size: 44px;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.mg-icon-close-btn {
+  min-inline-size: 40px !important;
+  min-block-size: 40px !important;
+}
+
+@media (pointer: coarse) {
+  .mg-icon-close-btn {
+    min-inline-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+}
+
+/* Keep explicit reduced-motion adjustments targeted without forcing 0.01ms global durations. */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-orb-a,
+  .aurora-orb-b,
+  .aurora-orb-c,
+  .aurora-orb-d,
+  .liquid-wave-back,
+  .liquid-wave-front,
+  .liquid-meniscus-rock,
+  .liquid-bubble {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
