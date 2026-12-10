@@ -65,7 +65,7 @@ def main() -> int:
             (
                 "link mobile-polish.css after main stylesheet",
                 '<link rel="stylesheet" crossorigin href="./assets/index-4z1VZ3wL.css">',
-                '<link rel="stylesheet" crossorigin href="./assets/index-4z1VZ3wL.css">\n    <link rel="stylesheet" href="./assets/mobile-polish.css?v=4">',
+                '<link rel="stylesheet" crossorigin href="./assets/index-4z1VZ3wL.css">\n    <link rel="stylesheet" href="./assets/mobile-polish.css?v=5">',
             ),
         ],
     )
