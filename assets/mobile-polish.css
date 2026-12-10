@@ -97,11 +97,12 @@ html {
 }
 
 /* Fix WebKit/iOS Safari collapsing flex:1 (flex-basis:0%) scroll regions inside h-fit flex-column dialogs.
- * Include :not([class*="h-["]):has(> .overflow-y-auto.flex-1) so cached modal JS chunks still recover via CSS alone.
+ * Use exact space-separated token matching (~=) so "max-h-[calc(100dvh-2rem)]" is never mistaken for a fixed height,
+ * ensuring cached modal JS chunks still recover cleanly via CSS alone.
  */
 .mg-auto-scroll-dialog,
-[role="dialog"].glass-card-surface:not([class*="h-["]):has(> .overflow-y-auto.flex-1),
-[role="alertdialog"].glass-card-surface:not([class*="h-["]):has(> .overflow-y-auto.flex-1) {
+[role="dialog"].glass-card-surface:not([class~="h-[min(86dvh,48rem)]!"]):has(> .overflow-y-auto.flex-1),
+[role="alertdialog"].glass-card-surface:not([class~="h-[min(86dvh,48rem)]!"]):has(> .overflow-y-auto.flex-1) {
   left: 50%;
   right: auto;
   top: calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
@@ -115,14 +116,15 @@ html {
 }
 
 .mg-auto-scroll-body,
-:where([role="dialog"], [role="alertdialog"]).glass-card-surface:where(:not([class*="h-["])) > :where(.overflow-y-auto.flex-1) {
+:where([role="dialog"], [role="alertdialog"]).glass-card-surface:where(:not([class~="h-[min(86dvh,48rem)]!"])) > :where(.overflow-y-auto.flex-1) {
   flex: 0 1 auto;
+  flex-basis: auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   max-height: max(
-    8rem,
+    10rem,
     calc(100dvh - 18.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
   );
 }
