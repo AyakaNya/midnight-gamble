@@ -65,7 +65,7 @@ def main() -> int:
             (
                 "link mobile-polish.css after main stylesheet",
                 '<link rel="stylesheet" crossorigin href="./assets/index-4z1VZ3wL.css">',
-                '<link rel="stylesheet" crossorigin href="./assets/index-4z1VZ3wL.css">\n    <link rel="stylesheet" href="./assets/mobile-polish.css?v=3">',
+                '<link rel="stylesheet" crossorigin href="./assets/index-4z1VZ3wL.css">\n    <link rel="stylesheet" href="./assets/mobile-polish.css?v=4">',
             ),
         ],
     )
@@ -262,14 +262,41 @@ def main() -> int:
         ],
     )
 
-    # 4. DisclaimerDialog: stop orphan 2-character wrap on badge pill next to language toggle
+    # 4. DisclaimerDialog: stop orphan 2-character wrap on badge pill & fix iOS Safari flex-1 height collapse inside h-fit dialog
     patch_file(
         "assets/DisclaimerDialog-B2Dovsi_.js",
         [
             (
+                "fix iOS Safari auto-sized scroll dialog layout (disclaimer shell)",
+                'className:"w-[min(36rem,calc(100%-1.5rem))]! gap-2.5! overflow-hidden! p-4! text-slate-100 sm:gap-3.5! sm:p-6!"',
+                'className:"mg-auto-scroll-dialog w-[min(36rem,calc(100%-1.5rem))]! gap-2.5! overflow-hidden! p-4! text-slate-100 sm:gap-3.5! sm:p-6!"',
+            ),
+            (
+                "fix iOS Safari auto-sized scroll dialog body collapse (disclaimer body)",
+                'className:"min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain touch-pan-y border-y border-white/10 py-2.5 pr-1 [-webkit-overflow-scrolling:touch]"',
+                'className:"mg-auto-scroll-body mg-scroll-disclaimer-body min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain touch-pan-y border-y border-white/10 py-2.5 pr-1 [-webkit-overflow-scrolling:touch]"',
+            ),
+            (
                 "prevent awkward orphan wrap on disclaimer badge",
                 'e.jsxs("div",{className:"flex shrink-0 items-center justify-between gap-2",children:[e.jsxs("div",{className:"inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold tracking-wide text-amber-200"',
                 'e.jsxs("div",{className:"mg-disclaimer-top flex shrink-0 items-center justify-between gap-2",children:[e.jsxs("div",{className:"mg-disclaimer-badge inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold tracking-wide text-amber-200"',
+            ),
+        ],
+    )
+
+    # 4b. FeedbackAndAutopsyModal: fix same iOS Safari flex-1 height collapse inside h-fit outcome feedback dialog
+    patch_file(
+        "assets/FeedbackAndAutopsyModal-CsJxdShO.js",
+        [
+            (
+                "fix iOS Safari auto-sized scroll dialog layout (feedback shell)",
+                'className:`w-[min(33rem,calc(100%-1.5rem))]! gap-3! overflow-hidden! p-4! text-slate-100 sm:gap-4! sm:p-6! ${(r==null?void 0:r.dialogClass)??""}`',
+                'className:`mg-auto-scroll-dialog w-[min(33rem,calc(100%-1.5rem))]! gap-3! overflow-hidden! p-4! text-slate-100 sm:gap-4! sm:p-6! ${(r==null?void 0:r.dialogClass)??""}`',
+            ),
+            (
+                "fix iOS Safari auto-sized scroll dialog body collapse (feedback body)",
+                'className:"min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y border-y border-white/10 py-3 pr-1 [-webkit-overflow-scrolling:touch]"',
+                'className:"mg-auto-scroll-body mg-scroll-feedback-body min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y border-y border-white/10 py-3 pr-1 [-webkit-overflow-scrolling:touch]"',
             ),
         ],
     )

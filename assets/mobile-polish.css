@@ -85,11 +85,51 @@ html {
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* Contain modal layout recalculations and keep bottom edge clear of home indicators. */
+/* Keep all centered dialogs clear of notches and home indicators without breaking margin: auto centering. */
 [role="dialog"].glass-card-surface,
-[data-glass-dialog].glass-card-surface {
-  contain: layout style;
-  margin-bottom: env(safe-area-inset-bottom, 0px);
+[role="alertdialog"].glass-card-surface {
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  max-height: calc(
+    100dvh - max(1.5rem, env(safe-area-inset-top, 0px)) - max(1.5rem, env(safe-area-inset-bottom, 0px))
+  );
+}
+
+/* Fix WebKit/iOS Safari collapsing flex:1 (flex-basis:0%) scroll regions inside h-fit flex-column dialogs. */
+.mg-auto-scroll-dialog {
+  left: 50%;
+  right: auto;
+  top: calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
+  bottom: auto;
+  margin: 0;
+  translate: -50% -50%;
+  height: auto;
+  max-height: calc(
+    100dvh - max(1.5rem, env(safe-area-inset-top, 0px)) - max(1.5rem, env(safe-area-inset-bottom, 0px))
+  );
+}
+
+.mg-auto-scroll-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mg-scroll-disclaimer-body {
+  max-height: max(
+    8rem,
+    calc(100dvh - 18.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+  );
+}
+
+.mg-scroll-feedback-body {
+  max-height: max(
+    8rem,
+    calc(100dvh - 13.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+  );
 }
 
 /* Defer off-screen rendering for trailing cards in long Codex / Clue / Achievement grids (keep first 4 eager). */
