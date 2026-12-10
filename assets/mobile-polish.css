@@ -295,15 +295,7 @@ html {
     padding: 0.28rem 0.55rem !important;
   }
 
-  /* Keep portrait generous yet compact enough that initial clues sit comfortably above the bottom tab bar. */
-  .mg-portrait-frame {
-    aspect-ratio: auto !important;
-    height: clamp(256px, 38dvh, 336px);
-  }
-
-  .mg-portrait-frame > img {
-    object-position: 50% 18%;
-  }
+  /* Keep upstream 3:4 full portrait framing (source portraits are 768x1024). */
 
   .mg-portrait-actions {
     right: 0.55rem !important;
@@ -336,12 +328,6 @@ html {
   .mg-stage-stack {
     gap: 0.6rem !important;
     padding-bottom: 0.75rem !important;
-  }
-}
-
-@media (max-height: 700px) and (max-width: 767px) {
-  .mg-portrait-frame {
-    height: clamp(220px, 34dvh, 268px);
   }
 }
 
