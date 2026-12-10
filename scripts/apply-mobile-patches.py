@@ -40,17 +40,17 @@ def main() -> int:
             (
                 "update og:url to fork",
                 'content="https://byakko-the-kat.github.io/midnight-gamble/?v=2"',
-                'content="https://midnight-gamble.pages.dev/?v=2"',
+                'content="https://midnight.komako.moe/?v=2"',
             ),
             (
                 "update og:image to fork",
                 '<meta property="og:image" content="https://byakko-the-kat.github.io/midnight-gamble/og-image.png?v=5" />',
-                '<meta property="og:image" content="https://midnight-gamble.pages.dev/og-image.png?v=5" />',
+                '<meta property="og:image" content="https://midnight.komako.moe/og-image.png?v=5" />',
             ),
             (
                 "update twitter:image to fork",
                 '<meta name="twitter:image" content="https://byakko-the-kat.github.io/midnight-gamble/og-image.png?v=5" />',
-                '<meta name="twitter:image" content="https://midnight-gamble.pages.dev/og-image.png?v=5" />',
+                '<meta name="twitter:image" content="https://midnight.komako.moe/og-image.png?v=5" />',
             ),
             (
                 "trim unused heavy font weights (async link)",
@@ -147,7 +147,7 @@ def main() -> int:
             (
                 "update fallback share URL to fork",
                 'Ws="https://byakko-the-kat.github.io/midnight-gamble/"',
-                'Ws="https://midnight-gamble.pages.dev/"',
+                'Ws="https://midnight.komako.moe/"',
             ),
             # Credit links: comfortable touch target height while preserving author attribution
             (
